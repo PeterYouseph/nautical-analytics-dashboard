@@ -1,0 +1,126 @@
+product_id,product_name,rank,similar_product_id,similar_product,category,similarity,shared_customers
+1,Motor de Popa 6014,1,308,Motor de Popa 1540,Acessórios de Convés,0.2271,105
+1,Motor de Popa 6014,2,368,Cabo Náutico 7039,Pintura Marítima,0.1968,99
+1,Motor de Popa 6014,3,55,GPS Plotter 6249,Âncoras,0.1958,108
+1,Motor de Popa 6014,4,195,Bateria Náutica 4683,Motores,0.1916,91
+1,Motor de Popa 6014,5,190,GPS Plotter 3107,Motores,0.1907,95
+2,Vela Mestra 3870,1,303,Bússola de Bordo 7024,Cabos,0.2002,89
+2,Vela Mestra 3870,2,191,Bússola de Bordo 8959,Acessórios de Convés,0.1995,93
+2,Vela Mestra 3870,3,486,Genérico,Âncoras,0.1981,85
+2,Vela Mestra 3870,4,333,Bússola de Bordo 180,Eletrônica Náutica,0.1976,85
+2,Vela Mestra 3870,5,469,Motor de Popa 9450,Iluminação,0.195,59
+3,Tinta Antifouling 5479,1,176,Vela Mestra 1834,Manutenção,0.1924,73
+3,Tinta Antifouling 5479,2,78,Colete Salva-Vidas 8571,Iluminação,0.1827,70
+3,Tinta Antifouling 5479,3,237,Cabo Náutico 9307,Pesca,0.177,64
+3,Tinta Antifouling 5479,4,156,GPS Plotter 2111,Velas,0.1746,65
+3,Tinta Antifouling 5479,5,158,Vela Mestra 8056,Iluminação,0.1742,76
+4,Sonar Transducer 9933,1,366,Bússola de Bordo 1762,Velas,0.2026,71
+4,Sonar Transducer 9933,2,188,Sonar Transducer 9366,SEGURANÇA,0.1907,64
+4,Sonar Transducer 9933,3,118,Vela Mestra 5825,Pesca,0.1848,59
+4,Sonar Transducer 9933,4,311,GPS Plotter 2249,Hélices,0.1798,67
+4,Sonar Transducer 9933,5,37,Âncora Bruce 3597,SEGURANÇA,0.1676,61
+5,Bússola de Bordo 3641,1,430,GPS Plotter 9763,Pintura Marítima,0.2,89
+5,Bússola de Bordo 3641,2,71,Hélice de Alumínio 4633,Pesca,0.1927,96
+5,Bússola de Bordo 3641,3,268,Motor de Popa 9800,Pesca,0.1912,86
+5,Bússola de Bordo 3641,4,441,Colete Salva-Vidas 4674,Âncoras,0.1906,87
+5,Bússola de Bordo 3641,5,475,Bússola de Bordo 2331,Velas,0.1891,76
+6,Defensa Náutica 7487,1,127,Defensa Náutica 6521,Iluminação,0.2044,68
+6,Defensa Náutica 7487,2,81,Motor de Popa 7678,Eletrônica Náutica,0.2016,86
+6,Defensa Náutica 7487,3,383,Sonar Transducer 7919,Hélices,0.192,74
+6,Defensa Náutica 7487,4,187,asdf,Iluminação,0.191,92
+6,Defensa Náutica 7487,5,308,Motor de Popa 1540,Acessórios de Convés,0.1903,91
+7,Cabo Náutico 4894,1,368,Cabo Náutico 7039,Pintura Marítima,0.1896,79
+7,Cabo Náutico 4894,2,81,Motor de Popa 7678,Eletrônica Náutica,0.1893,73
+7,Cabo Náutico 4894,3,435,Bateria Náutica 5770,Cabos,0.1854,68
+7,Cabo Náutico 4894,4,486,Genérico,Âncoras,0.1795,66
+7,Cabo Náutico 4894,5,373,Cabo Náutico 2300,Cabos,0.1681,65
+8,Cabo Náutico 1373,1,77,Bateria Náutica 1945,Eletrônica Náutica,0.1618,38
+8,Cabo Náutico 1373,2,379,Bateria Náutica 3343,Velas,0.1508,37
+8,Cabo Náutico 1373,3,74,Bússola de Bordo 702,Hélices,0.1501,30
+8,Cabo Náutico 1373,4,78,Colete Salva-Vidas 8571,Iluminação,0.1464,35
+8,Cabo Náutico 1373,5,81,Motor de Popa 7678,Eletrônica Náutica,0.1445,37
+9,Tinta Antifouling 874,1,237,Cabo Náutico 9307,Pesca,0.2092,96
+9,Tinta Antifouling 874,2,453,Motor de Popa 8838,Velas,0.2061,94
+9,Tinta Antifouling 874,3,152,Caboo Náutico 4942,Motores,0.2014,86
+9,Tinta Antifouling 874,4,308,Motor de Popa 1540,Acessórios de Convés,0.1988,98
+9,Tinta Antifouling 874,5,442,Motor de Popa 8825,Iluminação,0.1937,92
+10,Colete Salva-Vidas 6199,1,195,Bateria Náutica 4683,Motores,0.1608,44
+10,Colete Salva-Vidas 6199,2,167,GPS Plotter 2659,Eletrônica Náutica,0.1414,36
+10,Colete Salva-Vidas 6199,3,301,Bússola de Bordo 4621,Hélices,0.1354,41
+10,Colete Salva-Vidas 6199,4,85,Hélice de Alumínio 6549,Pesca,0.1325,14
+10,Colete Salva-Vidas 6199,5,264,Bateria Náutica 1358,SEGURANÇA,0.1319,37
+11,Hélice de Alumínio 4091,1,272,Cabo Náutico 4571,Pintura Marítima,0.1777,75
+11,Hélice de Alumínio 4091,2,257,Colete Salva-Vidas 8800,Motores,0.1749,50
+11,Hélice de Alumínio 4091,3,465,Defensa Náutica 792,Eletrônica Náutica,0.172,58
+11,Hélice de Alumínio 4091,4,453,Motor de Popa 8838,Velas,0.1692,58
+11,Hélice de Alumínio 4091,5,108,Âncora Bruce 326,SEGURANÇA,0.1667,61
+12,Cabo Náutico 8028,1,111,Sonar Transducer 5950,Manutenção,0.1489,42
+12,Cabo Náutico 8028,2,439,Motor de Popa 1376,Hélices,0.1487,39
+12,Cabo Náutico 8028,3,254,Bússola de Bordo 7825,Eletrônica Náutica,0.1445,44
+12,Cabo Náutico 8028,4,144,Vela Mestra 7171,Pintura Marítima,0.142,39
+12,Cabo Náutico 8028,5,110,Hélice de Alumínio 1155,Pesca,0.1396,35
+13,GPS Plotter 7021,1,268,Motor de Popa 9800,Pesca,0.1411,35
+13,GPS Plotter 7021,2,479,Motor de Popa 9417,Iluminação,0.1371,27
+13,GPS Plotter 7021,3,383,Sonar Transducer 7919,Hélices,0.1363,24
+13,GPS Plotter 7021,4,322,Bateria Náutica 2619,Âncoras,0.1336,29
+13,GPS Plotter 7021,5,29,Defensa Náutica 3153,Iluminação,0.1329,31
+14,Defensa Náutica 1161,1,498,GPS Plotter 7720,Pesca,0.1713,70
+14,Defensa Náutica 1161,2,232,Hélice de Alumínio 5784,Coletes Salva-Vidas,0.1709,65
+14,Defensa Náutica 1161,3,191,Bússola de Bordo 8959,Acessórios de Convés,0.1698,67
+14,Defensa Náutica 1161,4,408,Sonar Transducer 7193,Eletrônica Náutica,0.1673,69
+14,Defensa Náutica 1161,5,456,Colete Salva-Vidas 2374,SEGURANÇA,0.1648,62
+15,Bússola de Bordo 6287,1,180,Motor de Popa 1949,SEGURANÇA,0.1591,39
+15,Bússola de Bordo 6287,2,150,Defensa Náutica 2783,SEGURANÇA,0.1499,36
+15,Bússola de Bordo 6287,3,436,Bateria Náutica 6370,Velas,0.139,37
+15,Bússola de Bordo 6287,4,39,Bateria Náutica 3427,Âncoras,0.1336,22
+15,Bússola de Bordo 6287,5,468,Tinta Antifouling 6054,Manutenção,0.1306,39
+16,Hélice de Alumínio 8340,1,203,Sonar Transducer 1690,Coletes Salva-Vidas,0.2,84
+16,Hélice de Alumínio 8340,2,77,Bateria Náutica 1945,Eletrônica Náutica,0.1945,90
+16,Hélice de Alumínio 8340,3,442,Motor de Popa 8825,Iluminação,0.1941,86
+16,Hélice de Alumínio 8340,4,135,GPS Plotter 3319,Cabos,0.1933,66
+16,Hélice de Alumínio 8340,5,92,Sonar Transducer 1236,Velas,0.1927,80
+17,GPS Plotter 3436,1,130,Tinta Antifouling 9285,SEGURANÇA,0.1847,62
+17,GPS Plotter 3436,2,259,Bússola de Bordo 5451,Pesca,0.1752,59
+17,GPS Plotter 3436,3,167,GPS Plotter 2659,Eletrônica Náutica,0.1653,52
+17,GPS Plotter 3436,4,439,Motor de Popa 1376,Hélices,0.1625,55
+17,GPS Plotter 3436,5,239,Colete Salva-Vidas 326,SEGURANÇA,0.1625,45
+18,Âncora Bruce 7120,1,493,Hélice de Alumínio 5003,Hélices,0.1554,43
+18,Âncora Bruce 7120,2,251,Motor de Popa 6346,Âncoras,0.1507,36
+18,Âncora Bruce 7120,3,373,Cabo Náutico 2300,Cabos,0.1481,36
+18,Âncora Bruce 7120,4,334,Tinta Antifouling 3404,Âncoras,0.1474,27
+18,Âncora Bruce 7120,5,408,Sonar Transducer 7193,Eletrônica Náutica,0.1451,42
+19,Âncora Bruce 4405,1,256,Tinta Antifouling 866,Iluminação,0.1936,80
+19,Âncora Bruce 4405,2,312,Âncora Bruce 831,Pintura Marítima,0.1914,82
+19,Âncora Bruce 4405,3,304,Hélice de Alumínio 7333,Coletes Salva-Vidas,0.1812,64
+19,Âncora Bruce 4405,4,340,GPS Pltoter 3205,Pesca,0.1724,70
+19,Âncora Bruce 4405,5,468,Tinta Antifouling 6054,Manutenção,0.1695,59
+20,GPS Plotter 7169,1,70,Motor de Popa 1845,Equipamentos,0.177,71
+20,GPS Plotter 7169,2,406,Motor de Popa 6404,SEGURANÇA,0.172,65
+20,GPS Plotter 7169,3,31,Sonar Transducer 4635,Motores,0.1676,52
+20,GPS Plotter 7169,4,115,Bateria Náutica 8635,Pintura Marítima,0.167,57
+20,GPS Plotter 7169,5,195,Bateria Náutica 4683,Motores,0.1659,65
+21,Âncora Bruce 6850,1,234,Defensa Náutica 417,Coletes Salva-Vidas,0.1781,69
+21,Âncora Bruce 6850,2,311,GPS Plotter 2249,Hélices,0.1757,79
+21,Âncora Bruce 6850,3,29,Defensa Náutica 3153,Iluminação,0.1756,71
+21,Âncora Bruce 6850,4,378,Cabo Náutico 5157,Pintura Marítima,0.1743,52
+21,Âncora Bruce 6850,5,267,GPS Plotter 475,Equipamentos,0.1739,63
+22,Vela Mestra 7039,1,337,Cabo Náutico 9048,Velas,0.1805,60
+22,Vela Mestra 7039,2,268,Motor de Popa 9800,Pesca,0.1705,60
+22,Vela Mestra 7039,3,399,Hélice de Alumínio 9811,Cabos,0.1641,41
+22,Vela Mestra 7039,4,9,Tinta Antifouling 874,Eletrônica Náutica,0.1638,62
+22,Vela Mestra 7039,5,96,GPS Plotter 5928,Hélices,0.1637,62
+23,Âncora Bruce 4975,1,308,Motor de Popa 1540,Acessórios de Convés,0.1934,65
+23,Âncora Bruce 4975,2,255,Sonar Transducer 5593,Pesca,0.1809,62
+23,Âncora Bruce 4975,3,81,Motor de Popa 7678,Eletrônica Náutica,0.1694,66
+23,Âncora Bruce 4975,4,190,GPS Plotter 3107,Motores,0.1683,58
+23,Âncora Bruce 4975,5,368,Cabo Náutico 7039,Pintura Marítima,0.1677,62
+24,Colete Salva-Vidas 3398,1,459,Vela Mestra 9743,Âncoras,0.1924,85
+24,Colete Salva-Vidas 3398,2,203,Sonar Transducer 1690,Coletes Salva-Vidas,0.1816,69
+24,Colete Salva-Vidas 3398,3,118,Vela Mestra 5825,Pesca,0.1778,77
+24,Colete Salva-Vidas 3398,4,153,Motor de Popa 9201,Cabos,0.1757,68
+24,Colete Salva-Vidas 3398,5,322,Bateria Náutica 2619,Âncoras,0.1743,69
+25,Bússola de Bordo 799,1,366,Bússola de Bordo 1762,Velas,0.1516,39
+25,Bússola de Bordo 799,2,167,GPS Plotter 2659,Eletrônica Náutica,0.1512,38
+25,Bússola de Bordo 799,3,361,Bússola de Bordo 3152,Pintura Marítima,0.1493,42
+25,Bússola de Bordo 799,4,267,GPS Plotter 475,Equipamentos,0.1469,38
+25,Bússola de Bordo 799,5,129,Defensa Náutica 4517,Iluminação,0.1466,30

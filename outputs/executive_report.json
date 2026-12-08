@@ -1,0 +1,69 @@
+{
+  "project": "Nautical Commerce Analytics",
+  "generated_at_utc": "2026-12-08T13:13:29.907796+00:00",
+  "kpis": {
+    "total_revenue": 1406487201.8,
+    "total_orders": 48998,
+    "unique_customers": 2000,
+    "avg_order_value": 28704.99,
+    "median_order_value": 25917.84,
+    "std_order_value": 19425.64,
+    "null_totals": 0,
+    "duplicate_orders": 0,
+    "start_date": "2020-01-01",
+    "end_date": "2026-12-31"
+  },
+  "schema": {
+    "total_tables": 24,
+    "total_rows": 433424
+  },
+  "best_weekday": {
+    "weekday": "Wednesday",
+    "total_revenue": 205294168.39
+  },
+  "elite_customers_count": 10,
+  "forecast": {
+    "product_id": 74,
+    "product_name": "Bússola de Bordo 702",
+    "total_historical_units": 1760,
+    "best_model": "Random Forest (Lags + Seasonality)",
+    "holdout_metrics": {
+      "model": "Random Forest (Lags + Seasonality)",
+      "mae": 8.9,
+      "rmse": 11.15,
+      "wape_pct": 28.39,
+      "bias": -3.42
+    },
+    "horizon_total_units": 120,
+    "predictions": [
+      {
+        "month": "2027-01",
+        "predicted_units": 39,
+        "predicted_exact": 39.47,
+        "lower_80": 25.2,
+        "upper_80": 53.7,
+        "model": "Random Forest (Lags + Seasonality)"
+      },
+      {
+        "month": "2027-02",
+        "predicted_units": 39,
+        "predicted_exact": 39.07,
+        "lower_80": 24.8,
+        "upper_80": 53.3,
+        "model": "Random Forest (Lags + Seasonality)"
+      },
+      {
+        "month": "2027-03",
+        "predicted_units": 42,
+        "predicted_exact": 42.02,
+        "lower_80": 27.7,
+        "upper_80": 56.3,
+        "model": "Random Forest (Lags + Seasonality)"
+      }
+    ]
+  },
+  "recommender": {
+    "catalog_products": 500,
+    "method": "Item-Item Cosine Similarity"
+  }
+}
