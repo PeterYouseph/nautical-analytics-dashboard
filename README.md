@@ -1,53 +1,132 @@
-# LH Nautical Dashboard
+# ⚓ Nautical Commerce Analytics
 
-Dashboard executivo de análise comercial para a operação de varejo e distribuição marítima da LH Nautical.
+[![CI](https://github.com/PeterYouseph/nautical-analytics-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/PeterYouseph/nautical-analytics-dashboard/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-Executive%20BI-FF4B4B?logo=streamlit&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
-## Visão geral
+End-to-end **Data Science, Machine Learning, and Analytics Engineering** platform for a nautical retail & distribution operation (**24 relational tables · 433,424 records · R$ 1.41B in historical revenue**).
 
-Este projeto foi desenvolvido para transformar dados de pedidos, produtos, clientes e movimentação comercial em uma visão executiva do negócio. O objetivo é apoiar a tomada de decisão com indicadores de desempenho, identificação de clientes de maior valor e previsão de demanda para os principais itens do catálogo.
+It transforms raw multi-table transactional data into:
+- **Executive Commercial KPIs** — total revenue, mean/median order value, monthly trends, channel mix, category mix, and zero-filled weekday performance.
+- **Strategic Customer Segmentation** — high-value, high-diversity customer ranking computed strictly at the **order grain** (eliminating item-level join fan-out) combined with item-grain category diversity and recency.
+- **Multi-Model Demand Forecasting** — temporal holdout backtesting comparing statistical baselines against regularized linear & tree-based ML models, with automatic model selection and 80% empirical prediction intervals for any product in the 500-item catalog.
+- **Item-to-Item Cross-Sell Recommender** — cosine similarity engine over customer × product co-purchase histories with shared-customer counts.
+- **SQL Warehouse Loader** — transactional SQLAlchemy loader supporting PostgreSQL and SQLite.
 
-A análise cobre os principais pontos de negócio da operação, incluindo:
+---
 
-- ticket médio e comportamento financeiro
-- estrutura e qualidade do modelo de dados
-- métricas de faturamento por dia da semana
-- identificação de clientes estratégicos
-- projeção de demanda para o produto Bústula de Bordo 702
-- recomendações de produtos com comportamento semelhante
+## Architecture
 
-## Case de negócio
+```mermaid
+flowchart LR
+    Raw["data/raw/<br/>(24 Relational CSVs · 433k rows)"] --> Loader["src/data_loader.py<br/>Ingestion &amp; Schema Audit"]
+    Loader --> Analytics["src/analytics.py<br/>Order KPIs · Calendar · RFM"]
+    Loader --> Forecast["src/forecasting.py<br/>Temporal Backtest &amp; ML Forecast"]
+    Loader --> Recs["src/recommender.py<br/>Cosine Similarity Engine"]
+    Loader --> DB["src/database.py<br/>SQLAlchemy Loader"]
 
-A LH Nautical opera em um ambiente de varejo de produtos náuticos, com alta diversidade de itens e múltiplas tabelas de dados transacionais. Nesse contexto, o desafio foi consolidar informações espalhadas em diferentes fontes para responder perguntas críticas de gestão, como:
+    Analytics --> App["app.py<br/>Interactive Streamlit Dashboard"]
+    Forecast --> App
+    Recs --> App
 
-- qual é o ticket médio da operação?
-- como está distribuído o faturamento ao longo da semana?
-- quem são os clientes mais relevantes em valor e diversidade de compra?
-- qual será a demanda esperada para um item estratégico?
-- quais produtos têm maior afinidade entre si para apoiar ações de recomendação e cross-sell?
+    Analytics --> CLI["src/pipeline.py<br/>Batch Export CLI"]
+    Forecast --> CLI
+    Recs --> CLI
+    CLI --> Out["outputs/<br/>JSON &amp; CSV Reports"]
+```
 
-## Estrutura do projeto
+---
 
-- `app.py` — aplicação Streamlit com dashboard executivo
-- `requirements.txt` — dependências da aplicação
-- `LH_Nautical_Outputs/` — arquivos exportados com resultados e relatórios
-- `LH_Dashboard_Final_Questões.ipynb` — notebook com a análise completa e a construção dos indicadores
+## Key Analytical Results & Model Benchmarks
 
-## Como executar localmente
+### Executive Snapshot (`2020-01-01` → `2026-12-31`)
+| Metric | Value | Notes |
+| :--- | :--- | :--- |
+| **Total Revenue** | `R$ 1,406,487,201.80` | 48,998 orders · 2,000 unique customers |
+| **Average / Median Order Value** | `R$ 28,704.99` / `R$ 25,917.84` | 0 null totals · 0 duplicate orders |
+| **Peak Weekday** | `Wednesday` (`R$ 205.29M`) | Evaluated over a complete zero-filled daily calendar |
+| **Product Catalog** | `500` products (`1,009` SKUs) | Across 14 categories and 12 brands |
 
+### Demand Forecasting Holdout Benchmark (`#74 Bússola de Bordo 702`, 6-Month Temporal Holdout)
+All models are trained strictly on past months and evaluated recursively on the last 6 months of historical demand (zero data leakage):
+
+| Model | MAE (units) | RMSE (units) | WAPE (%) | Bias (units) | vs. Seasonal Naive |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| **Random Forest (Lags + Seasonality)** | **8.90** | **11.15** | **28.39%** | -3.42 | **-36.4% MAE** |
+| Ridge Regression (Lags + Seasonality) | 8.91 | 11.99 | 28.43% | -7.07 | -36.4% MAE |
+| Moving Average (6M) | 11.43 | 12.03 | 36.47% | -0.31 | -18.4% MAE |
+| Seasonal Naive (`t - 12`) | 14.00 | 17.38 | 44.68% | -12.00 | Baseline |
+
+> **Engineering note:** Features include autoregressive lags (`t-1, t-2, t-3, t-6, t-12`), rolling means (`3M, 6M`), cyclical month encodings (`sin`/`cos`), and normalized trend. The dashboard allows running this full backtest and forecast interactively for **any** of the 500 products.
+
+---
+
+## Project Structure
+
+```text
+nautical-analytics-dashboard/
+├── app.py                              # Multi-tab interactive Streamlit dashboard
+├── src/
+│   ├── config.py                       # Centralized paths and default parameters
+│   ├── data_loader.py                  # CSV ingestion, typing, and schema quality checks
+│   ├── database.py                     # SQLAlchemy relational warehouse loader
+│   ├── analytics.py                    # Order KPIs, zero-filled calendar, RFM/diversity
+│   ├── forecasting.py                  # Multi-model backtesting & recursive ML forecasting
+│   ├── recommender.py                  # Item-item cosine similarity engine
+│   └── pipeline.py                     # Reproducible batch export CLI
+├── tests/                              # Unit & integration test suite (pytest)
+├── notebooks/                          # Exploratory & modeling notebooks
+├── data/raw/                           # 24 normalized retail CSV tables
+├── outputs/                            # Exported CSV & JSON executive reports
+├── .github/workflows/ci.yml            # Automated Ruff lint + Pytest CI
+├── Dockerfile                          # Production container image
+├── docker-compose.yml                  # One-command containerized launch
+├── pyproject.toml                      # Packaging, Ruff, and Pytest config
+└── requirements.txt                    # Runtime dependencies
+```
+
+---
+
+## Quickstart
+
+### 1. Run Locally
 ```bash
 python -m venv .venv
-.venv\Scripts\activate
+source .venv/bin/activate        # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+
+# Launch the interactive dashboard
 streamlit run app.py
 ```
 
-## Deploy no Streamlit Cloud
+### 2. Run the Batch Analytics Pipeline
+Regenerates all CSV and JSON reports under `outputs/`:
+```bash
+python -m src.pipeline
+```
 
-1. Crie um repositório no GitHub.
-2. Envie este projeto para a branch desejada.
-3. Conecte o repositório no Streamlit Cloud.
-4. Selecione a branch e o arquivo `app.py` como ponto de entrada.
+### 3. Run with Docker
+```bash
+docker compose up --build
+# Open http://localhost:8501
+```
 
-## Observação
+### 4. Run Tests & Linter
+```bash
+pip install -e ".[dev]"
+ruff check src tests app.py
+pytest
+```
 
-A aplicação lê os arquivos exportados em `LH_Nautical_Outputs`, então o notebook deve ser executado antes do deploy para garantir que os dados estejam atualizados.
+### 5. Deploy to Streamlit Community Cloud
+1. Go to [share.streamlit.io](https://share.streamlit.io) and click **New app**.
+2. Select repository **`PeterYouseph/nautical-analytics-dashboard`**, branch **`main`**, and main file **`app.py`**.
+3. Click **Deploy** — the app reads directly from `data/raw/` with `@st.cache_data` and `@st.cache_resource` (no manual notebook pre-run required).
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).

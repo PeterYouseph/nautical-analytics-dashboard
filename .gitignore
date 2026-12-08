@@ -1,10 +1,18 @@
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
+# Python & virtual environments
 .venv/
 venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Environment & OS files
 .env
 .DS_Store
-.ipynb_checkpoints/
-*.log
+Thumbs.db

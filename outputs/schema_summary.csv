@@ -1,0 +1,25 @@
+table_name,rows,columns,null_cells,duplicate_rows,dtypes,memory_mb
+addresses,3998,12,2351,0,"int64, object, bool",1.9
+attributes,8,3,0,0,"int64, object",0.0
+brands,12,6,5,0,"int64, object, bool",0.0
+categories,14,7,3,0,"int64, object, float64, bool",0.0
+customers,2000,11,2664,0,"int64, object, bool",0.95
+employees,15,11,13,0,"int64, object, bool",0.01
+fiscal_invoices,34365,11,0,0,"int64, object, float64",18.78
+goods_receipt_items,4733,4,0,0,"int64, float64",0.14
+goods_receipts,1548,6,1471,0,"int64, object",0.29
+locations,6,14,3,0,"int64, object, bool",0.0
+order_items,147320,8,0,0,"int64, float64",8.99
+orders,48998,13,24131,0,"int64, object, float64, datetime64[ns]",17.22
+payments,53546,9,12327,0,"int64, object, float64",17.41
+product_suppliers,1520,8,28,0,"int64, object, float64, bool",0.33
+product_variants,1009,12,157,0,"int64, object, float64, bool",0.25
+products,500,10,10,0,"int64, object, bool",0.19
+purchase_order_items,6059,6,0,0,"int64, float64",0.28
+purchase_orders,2000,13,287,0,"int64, object, float64",0.91
+return_items,1384,7,1024,0,"int64, float64, object",0.14
+returns,980,10,7,0,"int64, object, float64",0.35
+stock_levels,6054,5,6054,0,"int64, float64, object",0.58
+stock_movements,115312,11,173752,0,"int64, object, float64",36.69
+suppliers,25,12,12,0,"int64, object, bool",0.01
+variant_attribute_values,2018,3,8,0,"int64, object",0.14

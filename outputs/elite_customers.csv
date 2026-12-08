@@ -1,0 +1,11 @@
+customer_id,customer_name,person_type,total_revenue,frequency,avg_order_value,category_diversity,recency_days
+22,Isadora Rios,PF,1087838.44,26,41839.94,14,4
+1477,Pedro Lucas da Conceição,PF,916262.58,22,41648.3,14,36
+929,Mendes ME,PJ,1082775.89,26,41645.23,14,96
+1116,Thomas Alves,PF,655737.2,16,40983.57,14,67
+1691,Ana Júlia Mendes,PF,815471.3,20,40773.56,14,31
+774,Beatriz Garcia,PF,726127.99,18,40340.44,14,57
+1470,Bárbara Albuquerque,PF,1040553.09,26,40021.27,14,239
+1599,Ana Laura Jesus,PF,997616.46,25,39904.66,14,40
+965,Henry Gabriel Viana,PF,677297.78,17,39841.05,14,72
+1722,Marcela Câmara,PF,1146455.22,29,39532.94,14,2
