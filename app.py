@@ -1,15 +1,31 @@
-from pathlib import Path
-import json
+"""Nautical Commerce Analytics — Interactive Executive Streamlit Dashboard."""
 
-import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
-BASE_DIR = Path(__file__).resolve().parent
-OUTPUTS_DIR = BASE_DIR / "LH_Nautical_Outputs"
+from src.analytics import (
+    compute_category_revenue,
+    compute_channel_breakdown,
+    compute_elite_customers,
+    compute_monthly_revenue,
+    compute_order_kpis,
+    compute_sales_by_weekday,
+)
+from src.config import (
+    DEFAULT_FORECAST_HORIZON,
+    DEFAULT_FORECAST_PRODUCT_ID,
+    DEFAULT_HOLDOUT_MONTHS,
+    DEFAULT_MIN_CATEGORY_DIVERSITY,
+    DEFAULT_TOP_CUSTOMERS,
+    DEFAULT_TOP_RECOMMENDATIONS,
+)
+from src.data_loader import build_schema_summary, load_raw_tables
+from src.forecasting import forecast_product_demand
+from src.recommender import ProductRecommender
 
 st.set_page_config(
-    page_title="LH Nautical Dashboard",
+    page_title="Nautical Commerce Analytics",
     page_icon="⚓",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -18,204 +34,350 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-        .stApp {
-            background: var(--background-color);
-            color: var(--text-color);
-        }
         .block-container {
-            padding-top: 1.5rem;
-            padding-bottom: 2rem;
-        }
-        [data-testid="stSidebar"] {
-            background: var(--secondary-background-color);
-        }
-        h1 {
-            color: var(--text-color);
-            font-weight: 800;
-        }
-        .subtitle {
-            color: var(--text-color);
-            opacity: 0.85;
-            font-size: 1rem;
-            margin-bottom: 1.5rem;
+            padding-top: 1.4rem;
+            padding-bottom: 2.2rem;
         }
         div[data-testid="stMetricValue"] {
-            font-size: 1.5rem;
+            font-size: 1.45rem;
             font-weight: 700;
         }
-        div[data-testid="stMetricLabel"] {
-            color: var(--text-color);
-            opacity: 0.8;
-            font-weight: 600;
-        }
-        .card {
-            background: var(--secondary-background-color);
-            border: 1px solid rgba(148, 163, 184, 0.25);
-            border-radius: 16px;
-            padding: 1rem 1.1rem;
-            box-shadow: 0px 10px 25px rgba(15, 23, 42, 0.08);
-            margin-top: 1rem;
-            margin-bottom: 1rem;
+        .subtitle {
+            opacity: 0.82;
+            font-size: 1rem;
+            margin-bottom: 1.2rem;
         }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-st.title("📊 LH Nautical - Dashboard Executivo")
+
+def fmt_brl(value: float) -> str:
+    return f"R$ {value:,.2f}"
+
+
+@st.cache_data(show_spinner="Loading relational retail dataset...")
+def get_tables():
+    return load_raw_tables()
+
+
+@st.cache_resource(show_spinner="Fitting product similarity matrix...")
+def get_recommender():
+    tables = get_tables()
+    return ProductRecommender.fit(
+        tables["orders"],
+        tables["order_items"],
+        tables["product_variants"],
+        tables["products"],
+        categories=tables["categories"],
+    )
+
+
+tables = get_tables()
+orders = tables["orders"]
+order_items = tables["order_items"]
+product_variants = tables["product_variants"]
+products = tables["products"]
+categories = tables["categories"]
+customers = tables["customers"]
+
+kpis = compute_order_kpis(orders)
+weekday_df = compute_sales_by_weekday(orders)
+monthly_df = compute_monthly_revenue(orders)
+channel_df = compute_channel_breakdown(orders)
+category_df = compute_category_revenue(order_items, product_variants, products, categories)
+schema_df = build_schema_summary(tables)
+
+# Sidebar controls
+with st.sidebar:
+    st.title("⚓ Controls")
+    st.caption(f"Dataset window: **{kpis.start_date}** → **{kpis.end_date}**")
+    st.divider()
+
+    channels = sorted(orders["channel"].dropna().unique().tolist())
+    selected_channels = st.multiselect(
+        "Sales Channels",
+        options=channels,
+        default=channels,
+    )
+
+    min_categories = st.slider(
+        "Elite Customer Min. Category Diversity",
+        min_value=1,
+        max_value=int(categories["id"].nunique()),
+        value=DEFAULT_MIN_CATEGORY_DIVERSITY,
+    )
+    top_n_customers = st.slider(
+        "Top Strategic Customers",
+        min_value=5,
+        max_value=30,
+        value=DEFAULT_TOP_CUSTOMERS,
+    )
+    st.divider()
+    st.caption("Powered by modular `src/` ETL, time-series backtesting, and cosine similarity.")
+
+filtered_orders = orders[orders["channel"].isin(selected_channels)] if selected_channels else orders
+filtered_kpis = compute_order_kpis(filtered_orders)
+filtered_weekday = compute_sales_by_weekday(filtered_orders)
+filtered_monthly = compute_monthly_revenue(filtered_orders)
+
+# Header
+st.title("⚓ Nautical Commerce Analytics")
 st.markdown(
-    '<div class="subtitle">Análise de vendas, desempenho por dia da semana e previsão de demanda</div>',
+    '<div class="subtitle">Executive KPIs, customer value segmentation, multi-model demand forecasting, and cross-sell recommendations</div>',
     unsafe_allow_html=True,
 )
 
+# Top KPI Row
+c1, c2, c3, c4, c5 = st.columns(5)
+c1.metric("Total Revenue", fmt_brl(filtered_kpis.total_revenue))
+c2.metric("Average Order Value", fmt_brl(filtered_kpis.avg_order_value))
+c3.metric("Median Order Value", fmt_brl(filtered_kpis.median_order_value))
+c4.metric("Total Orders", f"{filtered_kpis.total_orders:,}")
+c5.metric("Active Customers", f"{filtered_kpis.unique_customers:,}")
 
-@st.cache_data
-def load_report():
-    report_path = OUTPUTS_DIR / "RELATORIO_FINAL.json"
-    if report_path.exists():
-        with report_path.open("r", encoding="utf-8") as f:
-            return json.load(f)
-    return {
-        "status": "Arquivo de relatório não encontrado",
-        "questoes": {},
-    }
+tab_overview, tab_customers, tab_forecast, tab_recs, tab_schema = st.tabs(
+    [
+        "📈 Executive Overview",
+        "🏆 Strategic Customers",
+        "🧭 Demand Forecasting",
+        "🎯 Product Recommendations",
+        "🗄️ Data Model & Quality",
+    ]
+)
 
+# --- TAB 1: EXECUTIVE OVERVIEW ---
+with tab_overview:
+    col_left, col_right = st.columns([3, 2])
 
-@st.cache_data
-def load_sales_by_weekday():
-    path = OUTPUTS_DIR / "Q5_Vendas_Dia_Semana.csv"
-    if path.exists():
-        df = pd.read_csv(path)
-        df["Faturamento_R$"] = pd.to_numeric(df["Faturamento_R$"], errors="coerce").fillna(0)
-        return df
-    return pd.DataFrame(
-        {
-            "Dia_Semana": ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"],
-            "Faturamento_R$": [197_909_345.77, 203_633_659.11, 205_294_168.39, 197_798_236.35, 203_011_799.60, 200_204_288.40, 198_635_704.18],
-        }
+    with col_left:
+        fig_monthly = px.area(
+            filtered_monthly,
+            x="month",
+            y="revenue",
+            title="Monthly Revenue Trend",
+            labels={"month": "Month", "revenue": "Revenue (R$)"},
+        )
+        fig_monthly.update_layout(height=380, margin=dict(l=10, r=10, t=45, b=10))
+        st.plotly_chart(fig_monthly, use_container_width=True)
+
+    with col_right:
+        fig_channel = px.pie(
+            channel_df,
+            names="channel",
+            values="total_revenue",
+            hole=0.45,
+            title="Revenue Share by Channel",
+        )
+        fig_channel.update_layout(height=380, margin=dict(l=10, r=10, t=45, b=10))
+        st.plotly_chart(fig_channel, use_container_width=True)
+
+    col_w, col_cat = st.columns(2)
+    with col_w:
+        fig_dow = px.bar(
+            filtered_weekday,
+            x="weekday",
+            y="total_revenue",
+            color="avg_daily_revenue",
+            color_continuous_scale="Tealgrn",
+            title="Revenue by Day of Week (Zero-Filled Calendar)",
+            labels={
+                "weekday": "Weekday",
+                "total_revenue": "Total Revenue (R$)",
+                "avg_daily_revenue": "Avg Daily (R$)",
+            },
+        )
+        fig_dow.update_layout(height=400, margin=dict(l=10, r=10, t=45, b=10))
+        st.plotly_chart(fig_dow, use_container_width=True)
+
+    with col_cat:
+        fig_cat = px.bar(
+            category_df.head(10).sort_values("total_revenue"),
+            x="total_revenue",
+            y="category",
+            orientation="h",
+            title="Top 10 Product Categories by Revenue",
+            labels={"total_revenue": "Revenue (R$)", "category": "Category"},
+        )
+        fig_cat.update_layout(height=400, margin=dict(l=10, r=10, t=45, b=10))
+        st.plotly_chart(fig_cat, use_container_width=True)
+
+# --- TAB 2: STRATEGIC CUSTOMERS ---
+with tab_customers:
+    elite_df = compute_elite_customers(
+        filtered_orders,
+        order_items,
+        product_variants,
+        products,
+        customers=customers,
+        min_categories=min_categories,
+        top_n=top_n_customers,
+    )
+    st.subheader(f"Top {len(elite_df)} Customers with ≥ {min_categories} Purchased Categories")
+    st.caption(
+        "Order revenue and average order value are computed strictly at the order grain (avoiding item-level fan-out duplication)."
     )
 
-
-@st.cache_data
-def load_forecast():
-    path = OUTPUTS_DIR / "Q6_Forecast_Bussola.csv"
-    if path.exists():
-        df = pd.read_csv(path)
-        qty_col = "Quantidade_Prevista" if "Quantidade_Prevista" in df.columns else "Quantidade"
-        df = df.rename(columns={qty_col: "Quantidade_Prevista"})
-        df["Quantidade_Prevista"] = pd.to_numeric(df["Quantidade_Prevista"], errors="coerce").fillna(0)
-        return df
-    return pd.DataFrame(
-        {
-            "Mes": ["2026-01", "2026-02", "2026-03"],
-            "Quantidade_Prevista": [25, 25, 21],
-        }
-    )
-
-
-report = load_report()
-sales_by_weekday = load_sales_by_weekday()
-forecast = load_forecast()
-
-q1 = report.get("questoes", {}).get("Q1", {})
-q2 = report.get("questoes", {}).get("Q2", {})
-q3 = report.get("questoes", {}).get("Q3", {})
-q4 = report.get("questoes", {}).get("Q4", {})
-q5 = report.get("questoes", {}).get("Q5", {})
-q6 = report.get("questoes", {}).get("Q6", {})
-q7 = report.get("questoes", {}).get("Q7", {})
-
-best_day = q5.get("melhor_dia") or sales_by_weekday.loc[sales_by_weekday["Faturamento_R$"].idxmax(), "Dia_Semana"]
-best_value = float(q5.get("faturamento_melhor_dia") or sales_by_weekday["Faturamento_R$"].max())
-total_faturamento = float(q5.get("total_faturamento") or sales_by_weekday["Faturamento_R$"].sum())
-forecast_total = int(q6.get("forecast_q1_2026") or forecast["Quantidade_Prevista"].sum())
-total_tabelas = q2.get("total_tabelas") or len(pd.read_csv(OUTPUTS_DIR / "Q2_Schema.csv"))
-clientes_elite = q4.get("clientes_elite") or 10
-
-def money(value):
-    return f"R$ {float(value):,.2f}"
-
-kpi1, kpi2, kpi3, kpi4, kpi5, kpi6 = st.columns(6)
-
-with kpi1:
-    st.metric("Ticket médio", money(q1.get("resultado", "28255.58").replace("R$ ", "").replace(".", "").replace(",", ".") if isinstance(q1.get("resultado"), str) else q1.get("resultado", 28255.58)))
-
-with kpi2:
-    st.metric("Melhor dia", best_day, money(best_value))
-
-with kpi3:
-    st.metric("Faturamento total", money(total_faturamento))
-
-with kpi4:
-    st.metric("Forecast Q1/2026", f"{forecast_total} un.")
-
-with kpi5:
-    st.metric("Tabelas", total_tabelas)
-
-with kpi6:
-    st.metric("Clientes elite", clientes_elite)
-
-st.markdown("<div class='card'>", unsafe_allow_html=True)
-st.subheader("📈 Performance comercial por dia da semana")
-fig_bar = px.bar(
-    sales_by_weekday,
-    x="Dia_Semana",
-    y="Faturamento_R$",
-    color="Faturamento_R$",
-    color_continuous_scale="Viridis",
-    title="Faturamento por dia da semana",
-)
-fig_bar.update_layout(
-    plot_bgcolor="rgba(0,0,0,0)",
-    paper_bgcolor="rgba(0,0,0,0)",
-    height=500,
-    margin=dict(l=10, r=10, t=40, b=10),
-    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-)
-fig_bar.update_traces(marker_line_width=0)
-st.plotly_chart(fig_bar, width="stretch")
-st.markdown("</div>", unsafe_allow_html=True)
-
-st.markdown("<div class='card'>", unsafe_allow_html=True)
-st.subheader("🧭 Previsão de demanda")
-fig_line = px.line(
-    forecast,
-    x="Mes",
-    y="Quantidade_Prevista",
-    markers=True,
-    title="Demanda projetada para o primeiro trimestre de 2026",
-)
-fig_line.update_layout(
-    plot_bgcolor="rgba(0,0,0,0)",
-    paper_bgcolor="rgba(0,0,0,0)",
-    height=420,
-    margin=dict(l=10, r=10, t=40, b=10),
-)
-fig_line.update_traces(line=dict(width=3), marker=dict(size=8))
-st.plotly_chart(fig_line, width="stretch")
-st.markdown("</div>", unsafe_allow_html=True)
-
-with st.sidebar:
-    st.header("Resumo Executivo")
-    st.write("Status:", report.get("status", "Em análise"))
-
-    st.markdown("### Principais entregas")
-    if report.get("questoes"):
-        for key, value in report["questoes"].items():
-            st.markdown(f"- **{key}**: {value.get('titulo', key)}")
+    if elite_df.empty:
+        st.info("No customers match the current diversity threshold. Try lowering the slider.")
     else:
-        st.markdown("- Q1: Ticket Médio")
-        st.markdown("- Q2: Schema do Banco de Dados")
-        st.markdown("- Q3: PostgreSQL Loader")
-        st.markdown("- Q4: Top 10 Clientes")
-        st.markdown("- Q5: Vendas por Dia da Semana")
-        st.markdown("- Q6: Forecast Q1/2026")
-        st.markdown("- Q7: Recomendação de Produtos")
+        fig_elite = px.scatter(
+            elite_df,
+            x="frequency",
+            y="avg_order_value",
+            size="total_revenue",
+            color="category_diversity",
+            hover_name="customer_name" if "customer_name" in elite_df.columns else "customer_id",
+            title="Frequency vs. Average Order Value (Bubble Size = Total Revenue)",
+            labels={
+                "frequency": "Order Frequency",
+                "avg_order_value": "Average Order Value (R$)",
+                "category_diversity": "Categories",
+            },
+        )
+        fig_elite.update_layout(height=380, margin=dict(l=10, r=10, t=45, b=10))
+        st.plotly_chart(fig_elite, use_container_width=True)
+        st.dataframe(elite_df, use_container_width=True, hide_index=True)
 
-    st.markdown("---")
-    st.caption("Dashboard gerado a partir dos arquivos exportados em LH_Nautical_Outputs.")
+# --- TAB 3: DEMAND FORECASTING ---
+with tab_forecast:
+    st.subheader("Multi-Model Monthly Demand Forecasting & Backtesting")
 
-st.markdown("### ✅ Observações")
-st.write(
-    "Em caso de divergências nos dados, recomenda-se revisar os arquivos exportados em LH_Nautical_Outputs e validar as métricas diretamente no banco de dados ou nas planilhas originais."
-)
+    product_options = products[["id", "name"]].sort_values("id")
+    id_to_label = {
+        int(row["id"]): f"#{int(row['id'])} — {row['name']}"
+        for _, row in product_options.iterrows()
+    }
+    product_ids = list(id_to_label.keys())
+    default_idx = (
+        product_ids.index(DEFAULT_FORECAST_PRODUCT_ID)
+        if DEFAULT_FORECAST_PRODUCT_ID in product_ids
+        else 0
+    )
+
+    fc1, fc2, fc3 = st.columns([3, 1, 1])
+    with fc1:
+        selected_pid = st.selectbox(
+            "Target Product",
+            options=product_ids,
+            index=default_idx,
+            format_func=lambda pid: id_to_label[pid],
+        )
+    with fc2:
+        horizon = st.slider("Forecast Horizon (Months)", 1, 6, DEFAULT_FORECAST_HORIZON)
+    with fc3:
+        holdout = st.slider("Holdout Window (Months)", 3, 12, DEFAULT_HOLDOUT_MONTHS)
+
+    fc_result = forecast_product_demand(
+        orders,
+        order_items,
+        product_variants,
+        products,
+        product_id=selected_pid,
+        horizon=horizon,
+        holdout_months=holdout,
+    )
+
+    best_bench = fc_result.benchmarks.iloc[0]
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Selected Model", fc_result.best_model.split(" (")[0])
+    m2.metric("Holdout MAE", f"{best_bench['mae']:.2f} units")
+    m3.metric("Holdout RMSE", f"{best_bench['rmse']:.2f} units")
+    m4.metric(
+        f"Forecast ({horizon}M Total)",
+        f"{int(fc_result.forecast['predicted_units'].sum()):,} units",
+    )
+
+    # Combined History + Forecast Plot with 80% prediction band
+    fig_fc = go.Figure()
+    recent_hist = fc_result.history.tail(36)
+    fig_fc.add_trace(
+        go.Scatter(
+            x=recent_hist["month"],
+            y=recent_hist["quantity"],
+            mode="lines+markers",
+            name="Historical Demand",
+            line=dict(width=2.5),
+        )
+    )
+    fig_fc.add_trace(
+        go.Scatter(
+            x=fc_result.forecast["month"],
+            y=fc_result.forecast["predicted_exact"],
+            mode="lines+markers",
+            name=f"Forecast ({fc_result.best_model})",
+            line=dict(width=3, dash="dash"),
+        )
+    )
+    fig_fc.add_trace(
+        go.Scatter(
+            x=list(fc_result.forecast["month"]) + list(fc_result.forecast["month"])[::-1],
+            y=list(fc_result.forecast["upper_80"]) + list(fc_result.forecast["lower_80"])[::-1],
+            fill="toself",
+            fillcolor="rgba(88, 166, 255, 0.18)",
+            line=dict(color="rgba(255,255,255,0)"),
+            hoverinfo="skip",
+            name="80% Prediction Interval",
+        )
+    )
+    fig_fc.update_layout(
+        title=f"Monthly Demand History & Forecast — {fc_result.product_name}",
+        xaxis_title="Month",
+        yaxis_title="Units Sold",
+        height=420,
+        margin=dict(l=10, r=10, t=45, b=10),
+    )
+    st.plotly_chart(fig_fc, use_container_width=True)
+
+    b_col, f_col = st.columns(2)
+    with b_col:
+        st.markdown("**Holdout Benchmark Comparison**")
+        st.dataframe(fc_result.benchmarks, use_container_width=True, hide_index=True)
+    with f_col:
+        st.markdown("**Forecast Schedule**")
+        st.dataframe(fc_result.forecast, use_container_width=True, hide_index=True)
+
+# --- TAB 4: PRODUCT RECOMMENDATIONS ---
+with tab_recs:
+    st.subheader("Item-to-Item Cross-Sell Recommender (Cosine Similarity)")
+    recommender = get_recommender()
+
+    rc1, rc2 = st.columns([3, 1])
+    with rc1:
+        rec_pid = st.selectbox(
+            "Query Product",
+            options=product_ids,
+            index=0,
+            format_func=lambda pid: id_to_label[pid],
+            key="rec_product_select",
+        )
+    with rc2:
+        top_k = st.slider("Top-K Recommendations", 3, 15, DEFAULT_TOP_RECOMMENDATIONS)
+
+    recs_df = recommender.recommend(rec_pid, top_n=top_k)
+    fig_rec = px.bar(
+        recs_df.sort_values("similarity"),
+        x="similarity",
+        y="similar_product",
+        color="shared_customers",
+        orientation="h",
+        title=f"Most Similar Products to {id_to_label[rec_pid]}",
+        labels={
+            "similarity": "Cosine Similarity",
+            "similar_product": "Recommended Product",
+            "shared_customers": "Shared Customers",
+        },
+    )
+    fig_rec.update_layout(height=360, margin=dict(l=10, r=10, t=45, b=10))
+    st.plotly_chart(fig_rec, use_container_width=True)
+    st.dataframe(recs_df, use_container_width=True, hide_index=True)
+
+# --- TAB 5: DATA MODEL & QUALITY ---
+with tab_schema:
+    st.subheader("Relational Data Warehouse Inventory & Quality Checks")
+    q1, q2, q3 = st.columns(3)
+    q1.metric("Tables Loaded", len(schema_df))
+    q2.metric("Total Records", f"{int(schema_df['rows'].sum()):,}")
+    q3.metric("Total Memory Footprint", f"{schema_df['memory_mb'].sum():.1f} MB")
+    st.dataframe(schema_df, use_container_width=True, hide_index=True)
