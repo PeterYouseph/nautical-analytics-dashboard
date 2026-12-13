@@ -1,5 +1,8 @@
-"""Data ingestion and schema quality auditing utilities."""
+"""Data ingestion, columnar Parquet support, selective table loading, and schema auditing."""
 
+from __future__ import annotations
+
+from collections.abc import Iterable
 from pathlib import Path
 
 import pandas as pd
@@ -14,25 +17,64 @@ def _read_csv_with_fallback(path: Path) -> pd.DataFrame:
         return pd.read_csv(path, encoding="latin1")
 
 
-def load_raw_tables(data_dir: Path = RAW_DATA_DIR) -> dict[str, pd.DataFrame]:
-    """Load all CSV files from `data_dir` into a dictionary of DataFrames."""
+def export_parquet_tables(
+    tables: dict[str, pd.DataFrame],
+    parquet_dir: Path,
+) -> list[Path]:
+    """Write normalized DataFrames to compressed columnar Parquet files."""
+    out_dir = Path(parquet_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    for name, df in sorted(tables.items()):
+        dest = out_dir / f"{name}.parquet"
+        df.to_parquet(dest, index=False)
+        written.append(dest)
+    return written
+
+
+def load_raw_tables(
+    data_dir: Path = RAW_DATA_DIR,
+    *,
+    tables_to_load: Iterable[str] | None = None,
+    parquet_dir: Path | None = None,
+) -> dict[str, pd.DataFrame]:
+    """Load relational retail tables from Parquet (fast path) or CSV with optional table projection.
+
+    Passing `tables_to_load` avoids loading unused tables into memory when only a subset
+    (e.g., core analytics tables) is required.
+    """
     data_path = Path(data_dir)
-    if not data_path.exists():
+    parquet_path = Path(parquet_dir) if parquet_dir is not None else None
+    requested = set(tables_to_load) if tables_to_load is not None else None
+
+    if not data_path.exists() and (parquet_path is None or not parquet_path.exists()):
         raise FileNotFoundError(f"Raw data directory not found: {data_path}")
 
     tables: dict[str, pd.DataFrame] = {}
-    for csv_file in sorted(data_path.glob("*.csv")):
-        tables[csv_file.stem] = _read_csv_with_fallback(csv_file)
 
-    missing = [name for name in REQUIRED_TABLES if name not in tables]
+    if parquet_path is not None and parquet_path.exists():
+        for pq_file in sorted(parquet_path.glob("*.parquet")):
+            if requested is None or pq_file.stem in requested:
+                tables[pq_file.stem] = pd.read_parquet(pq_file)
+
+    if data_path.exists():
+        for csv_file in sorted(data_path.glob("*.csv")):
+            if csv_file.stem in tables:
+                continue
+            if requested is None or csv_file.stem in requested:
+                tables[csv_file.stem] = _read_csv_with_fallback(csv_file)
+
+    required_check = requested if requested is not None else set(REQUIRED_TABLES)
+    missing = sorted(name for name in required_check if name not in tables)
     if missing:
-        raise ValueError(f"Missing required CSV tables: {', '.join(missing)}")
+        raise ValueError(f"Missing required tables: {', '.join(missing)}")
 
-    # Parse primary timestamp on orders once at load time
-    orders = tables["orders"].copy()
-    orders["placed_at"] = pd.to_datetime(orders["placed_at"], errors="coerce")
-    orders["total"] = pd.to_numeric(orders["total"], errors="coerce")
-    tables["orders"] = orders
+    # Parse primary timestamp & numeric total on orders once at load time
+    if "orders" in tables:
+        orders = tables["orders"].copy()
+        orders["placed_at"] = pd.to_datetime(orders["placed_at"], errors="coerce")
+        orders["total"] = pd.to_numeric(orders["total"], errors="coerce")
+        tables["orders"] = orders
 
     return tables
 

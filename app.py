@@ -62,7 +62,7 @@ def get_tables():
     return load_raw_tables()
 
 
-@st.cache_resource(show_spinner="Fitting product similarity matrix...")
+@st.cache_resource(show_spinner="Fitting sparse product similarity index...")
 def get_recommender():
     tables = get_tables()
     return ProductRecommender.fit(
@@ -74,20 +74,72 @@ def get_recommender():
     )
 
 
+@st.cache_data(show_spinner=False)
+def get_static_summaries():
+    tables = get_tables()
+    orders = tables["orders"]
+    return (
+        compute_order_kpis(orders),
+        compute_channel_breakdown(orders),
+        compute_category_revenue(
+            tables["order_items"],
+            tables["product_variants"],
+            tables["products"],
+            tables["categories"],
+        ),
+        build_schema_summary(tables),
+    )
+
+
+@st.cache_data(show_spinner=False)
+def get_filtered_overview(selected_channels: tuple[str, ...]):
+    orders = get_tables()["orders"]
+    filtered = orders[orders["channel"].isin(selected_channels)] if selected_channels else orders
+    return (
+        compute_order_kpis(filtered),
+        compute_sales_by_weekday(filtered),
+        compute_monthly_revenue(filtered),
+    )
+
+
+@st.cache_data(show_spinner=False)
+def get_elite_customers(
+    selected_channels: tuple[str, ...], min_categories: int, top_n: int
+):
+    tables = get_tables()
+    orders = tables["orders"]
+    filtered = orders[orders["channel"].isin(selected_channels)] if selected_channels else orders
+    return compute_elite_customers(
+        filtered,
+        tables["order_items"],
+        tables["product_variants"],
+        tables["products"],
+        customers=tables["customers"],
+        min_categories=min_categories,
+        top_n=top_n,
+    )
+
+
+@st.cache_data(show_spinner="Running multi-model temporal backtest...")
+def get_product_forecast(product_id: int, horizon: int, holdout_months: int):
+    tables = get_tables()
+    return forecast_product_demand(
+        tables["orders"],
+        tables["order_items"],
+        tables["product_variants"],
+        tables["products"],
+        product_id=product_id,
+        horizon=horizon,
+        holdout_months=holdout_months,
+    )
+
+
 tables = get_tables()
 orders = tables["orders"]
-order_items = tables["order_items"]
-product_variants = tables["product_variants"]
 products = tables["products"]
 categories = tables["categories"]
-customers = tables["customers"]
 
-kpis = compute_order_kpis(orders)
-weekday_df = compute_sales_by_weekday(orders)
-monthly_df = compute_monthly_revenue(orders)
-channel_df = compute_channel_breakdown(orders)
-category_df = compute_category_revenue(order_items, product_variants, products, categories)
-schema_df = build_schema_summary(tables)
+kpis, channel_df, category_df, schema_df = get_static_summaries()
 
 # Sidebar controls
 with st.sidebar:
@@ -117,10 +169,8 @@ with st.sidebar:
     st.divider()
     st.caption("Powered by modular `src/` ETL, time-series backtesting, and cosine similarity.")
 
-filtered_orders = orders[orders["channel"].isin(selected_channels)] if selected_channels else orders
-filtered_kpis = compute_order_kpis(filtered_orders)
-filtered_weekday = compute_sales_by_weekday(filtered_orders)
-filtered_monthly = compute_monthly_revenue(filtered_orders)
+channel_key = tuple(sorted(selected_channels))
+filtered_kpis, filtered_weekday, filtered_monthly = get_filtered_overview(channel_key)
 
 # Header
 st.title("⚓ Nautical Commerce Analytics")
@@ -205,12 +255,8 @@ with tab_overview:
 
 # --- TAB 2: STRATEGIC CUSTOMERS ---
 with tab_customers:
-    elite_df = compute_elite_customers(
-        filtered_orders,
-        order_items,
-        product_variants,
-        products,
-        customers=customers,
+    elite_df = get_elite_customers(
+        channel_key,
         min_categories=min_categories,
         top_n=top_n_customers,
     )
@@ -269,11 +315,7 @@ with tab_forecast:
     with fc3:
         holdout = st.slider("Holdout Window (Months)", 3, 12, DEFAULT_HOLDOUT_MONTHS)
 
-    fc_result = forecast_product_demand(
-        orders,
-        order_items,
-        product_variants,
-        products,
+    fc_result = get_product_forecast(
         product_id=selected_pid,
         horizon=horizon,
         holdout_months=holdout,

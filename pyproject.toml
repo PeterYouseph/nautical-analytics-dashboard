@@ -17,6 +17,7 @@ dependencies = [
     "plotly>=5.22,<6.0",
     "streamlit>=1.38,<2.0",
     "sqlalchemy>=2.0,<3.0",
+    "pyarrow>=17.0",
 ]
 
 [project.optional-dependencies]

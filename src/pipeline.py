@@ -22,7 +22,7 @@ from src.config import (
     OUTPUTS_DIR,
     RAW_DATA_DIR,
 )
-from src.data_loader import build_schema_summary, load_raw_tables
+from src.data_loader import build_schema_summary, export_parquet_tables, load_raw_tables
 from src.forecasting import forecast_product_demand
 from src.recommender import ProductRecommender
 
@@ -31,12 +31,15 @@ def run_pipeline(
     data_dir: Path = RAW_DATA_DIR,
     outputs_dir: Path = OUTPUTS_DIR,
     forecast_product_id: int = DEFAULT_FORECAST_PRODUCT_ID,
+    export_parquet: bool = False,
 ) -> dict:
     """Run all analytics, forecasting, and recommendation stages and write outputs."""
     outputs_path = Path(outputs_dir)
     outputs_path.mkdir(parents=True, exist_ok=True)
 
     tables = load_raw_tables(data_dir)
+    if export_parquet:
+        export_parquet_tables(tables, outputs_path / "parquet")
     orders = tables["orders"]
     order_items = tables["order_items"]
     product_variants = tables["product_variants"]
